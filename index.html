@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="College Management System — A comprehensive platform to manage students, faculty, courses and enrollments." />
+  <title>College Management System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <h1>EduManage Pro</h1>
+      <p>College Management System</p>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <span class="nav-section-label">Overview</span>
+      <a class="nav-item active" data-page="dashboard" id="nav-dashboard" href="#dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+
+      <span class="nav-section-label">Academics</span>
+      <a class="nav-item" data-page="students" id="nav-students" href="#students">
+        <span class="nav-icon">🎓</span>
+        <span>Students</span>
+        <span class="nav-badge" id="badge-students">0</span>
+      </a>
+      <a class="nav-item" data-page="faculty" id="nav-faculty" href="#faculty">
+        <span class="nav-icon">👨‍🏫</span>
+        <span>Faculty</span>
+        <span class="nav-badge" id="badge-faculty">0</span>
+      </a>
+      <a class="nav-item" data-page="courses" id="nav-courses" href="#courses">
+        <span class="nav-icon">📚</span>
+        <span>Courses</span>
+        <span class="nav-badge" id="badge-courses">0</span>
+      </a>
+      <a class="nav-item" data-page="enrollments" id="nav-enrollments" href="#enrollments">
+        <span class="nav-icon">📋</span>
+        <span>Enrollments</span>
+        <span class="nav-badge" id="badge-enrollments">0</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>⚡ Non-persistent · In-memory DB</p>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+        <div class="topbar-left">
+          <h2 id="topbar-title">Dashboard</h2>
+          <p id="topbar-subtitle">Welcome back! Here's your overview.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="topbar-add-btn" onclick="handleTopbarAdd()" style="display:none">
+          <span id="topbar-add-icon">➕</span>
+          <span id="topbar-add-label">Add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- ══════════════════════════════════════
+           DASHBOARD PAGE
+      ══════════════════════════════════════ -->
+      <section class="page active" id="page-dashboard">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="dashboard-grid">
+          <div class="chart-card">
+            <h3><span>🏛️</span> Students by Department</h3>
+            <div class="bar-chart" id="deptChart"></div>
+          </div>
+          <div class="chart-card">
+            <h3><span>📅</span> Students by Year</h3>
+            <div class="bar-chart" id="yearChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           STUDENTS PAGE
+      ══════════════════════════════════════ -->
+      <section class="page" id="page-students">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="studentSearch"
+              placeholder="Search by name, roll no, email…" oninput="renderStudents()" />
+          </div>
+          <select class="filter-select" id="studentDeptFilter" onchange="renderStudents()">
+            <option value="">All Departments</option>
+          </select>
+          <select class="filter-select" id="studentYearFilter" onchange="renderStudents()">
+            <option value="">All Years</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll No</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>CGPA</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           FACULTY PAGE
+      ══════════════════════════════════════ -->
+      <section class="page" id="page-faculty">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="facultySearch"
+              placeholder="Search by name, ID, specialization…" oninput="renderFaculty()" />
+          </div>
+          <select class="filter-select" id="facultyDeptFilter" onchange="renderFaculty()">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Faculty</th>
+                <th>Emp ID</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Specialization</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="facultyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           COURSES PAGE
+      ══════════════════════════════════════ -->
+      <section class="page" id="page-courses">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="courseSearch"
+              placeholder="Search by course name, code…" oninput="renderCourses()" />
+          </div>
+          <select class="filter-select" id="courseDeptFilter" onchange="renderCourses()">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Code</th>
+                <th>Department</th>
+                <th>Credits</th>
+                <th>Semester</th>
+                <th>Faculty</th>
+                <th>Enrolled</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="coursesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           ENROLLMENTS PAGE
+      ══════════════════════════════════════ -->
+      <section class="page" id="page-enrollments">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="enrollmentSearch"
+              placeholder="Search by student or course name…" oninput="renderEnrollments()" />
+          </div>
+          <select class="filter-select" id="enrollmentCourseFilter" onchange="renderEnrollments()">
+            <option value="">All Courses</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Department</th>
+                <th>Grade</th>
+                <th>Enrolled On</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="enrollmentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Student Modal -->
+<div class="modal-overlay" id="studentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="studentModalTitle">Add Student</h3>
+      <button class="btn-icon" onclick="closeModal('studentModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="studentForm" class="form-grid" onsubmit="return false">
+        <input type="hidden" id="studentId" />
+        <div class="form-group">
+          <label class="form-label" for="studentName">Full Name</label>
+          <input class="form-input" id="studentName" type="text" placeholder="e.g. Priya Nair" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studentRoll">Roll Number</label>
+          <input class="form-input" id="studentRoll" type="text" placeholder="e.g. CS2101" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studentDept">Department</label>
+          <select class="form-select" id="studentDept" required>
+            <option value="">Select Department</option>
+            <option>Computer Science</option>
+            <option>Electronics</option>
+            <option>Mechanical</option>
+            <option>Civil Engineering</option>
+            <option>Information Technology</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studentYear">Year</label>
+          <select class="form-select" id="studentYear" required>
+            <option value="">Select Year</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studentEmail">Email</label>
+          <input class="form-input" id="studentEmail" type="email" placeholder="student@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studentPhone">Phone</label>
+          <input class="form-input" id="studentPhone" type="tel" placeholder="9876543210" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studentCgpa">CGPA</label>
+          <input class="form-input" id="studentCgpa" type="number" min="0" max="10" step="0.01" placeholder="8.5" />
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('studentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudent()">
+        <span>💾</span> Save Student
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Faculty Modal -->
+<div class="modal-overlay" id="facultyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="facultyModalTitle">Add Faculty</h3>
+      <button class="btn-icon" onclick="closeModal('facultyModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="facultyForm" class="form-grid" onsubmit="return false">
+        <input type="hidden" id="facultyId" />
+        <div class="form-group">
+          <label class="form-label" for="facultyName">Full Name</label>
+          <input class="form-input" id="facultyName" type="text" placeholder="Dr. Ramesh Kumar" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="facultyEmpId">Employee ID</label>
+          <input class="form-input" id="facultyEmpId" type="text" placeholder="FAC001" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="facultyDept">Department</label>
+          <select class="form-select" id="facultyDept" required>
+            <option value="">Select Department</option>
+            <option>Computer Science</option>
+            <option>Electronics</option>
+            <option>Mechanical</option>
+            <option>Civil Engineering</option>
+            <option>Information Technology</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="facultyDesignation">Designation</label>
+          <select class="form-select" id="facultyDesignation" required>
+            <option value="">Select Designation</option>
+            <option>Professor</option>
+            <option>Associate Professor</option>
+            <option>Assistant Professor</option>
+            <option>Lecturer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="facultyEmail">Email</label>
+          <input class="form-input" id="facultyEmail" type="email" placeholder="faculty@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="facultyPhone">Phone</label>
+          <input class="form-input" id="facultyPhone" type="tel" placeholder="9988776610" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="facultySpecialization">Specialization</label>
+          <input class="form-input" id="facultySpecialization" type="text" placeholder="e.g. Machine Learning" />
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('facultyModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFaculty()">
+        <span>💾</span> Save Faculty
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Course Modal -->
+<div class="modal-overlay" id="courseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="courseModalTitle">Add Course</h3>
+      <button class="btn-icon" onclick="closeModal('courseModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="courseForm" class="form-grid" onsubmit="return false">
+        <input type="hidden" id="courseId" />
+        <div class="form-group">
+          <label class="form-label" for="courseName">Course Name</label>
+          <input class="form-input" id="courseName" type="text" placeholder="Machine Learning" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="courseCode">Course Code</label>
+          <input class="form-input" id="courseCode" type="text" placeholder="CS501" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="courseDept">Department</label>
+          <select class="form-select" id="courseDept" required>
+            <option value="">Select Department</option>
+            <option>Computer Science</option>
+            <option>Electronics</option>
+            <option>Mechanical</option>
+            <option>Civil Engineering</option>
+            <option>Information Technology</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="courseFaculty">Faculty</label>
+          <select class="form-select" id="courseFaculty">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="courseCredits">Credits</label>
+          <input class="form-input" id="courseCredits" type="number" min="1" max="6" placeholder="3" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="courseSemester">Semester</label>
+          <select class="form-select" id="courseSemester" required>
+            <option value="">Select Semester</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="courseDescription">Description</label>
+          <textarea class="form-textarea" id="courseDescription" placeholder="Brief course description…"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('courseModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCourse()">
+        <span>💾</span> Save Course
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollment Modal -->
+<div class="modal-overlay" id="enrollmentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="enrollmentModalTitle">Enroll Student</h3>
+      <button class="btn-icon" onclick="closeModal('enrollmentModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="enrollmentForm" class="form-grid" onsubmit="return false">
+        <input type="hidden" id="enrollmentId" />
+        <div class="form-group full">
+          <label class="form-label" for="enrollStudentSelect">Student</label>
+          <select class="form-select" id="enrollStudentSelect" required>
+            <option value="">Select Student</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="enrollCourseSelect">Course</label>
+          <select class="form-select" id="enrollCourseSelect" required>
+            <option value="">Select Course</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="enrollGrade">Grade</label>
+          <select class="form-select" id="enrollGrade">
+            <option value="">Not Graded</option>
+            <option>A+</option>
+            <option>A</option>
+            <option>B+</option>
+            <option>B</option>
+            <option>C</option>
+            <option>D</option>
+            <option>F</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="enrollDate">Enrolled On</label>
+          <input class="form-input" id="enrollDate" type="date" />
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('enrollmentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEnrollment()">
+        <span>📋</span> Confirm Enrollment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Confirm Delete</h3>
+      <button class="btn-icon" onclick="closeModal('confirmModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">🗑️</div>
+      <p class="confirm-msg" id="confirmMsg">Are you sure you want to delete this record? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">
+        <span>🗑️</span> Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
